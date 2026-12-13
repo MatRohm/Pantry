@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "Pantry",
+  "project_id": "f790058f-3939-41d4-9613-069ca8cac652"
+}
