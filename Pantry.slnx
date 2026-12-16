@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Pantry.Api/Pantry.Api.csproj" />
+    <Project Path="src/Pantry.Domain/Pantry.Domain.csproj" />
+    <Project Path="src/Pantry.Mobile/Pantry.Mobile.csproj" />
+  </Folder>
+</Solution>

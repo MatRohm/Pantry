@@ -1,121 +1,124 @@
-# Implementierungsplan – Pantry MVP
+# Implementation plan – Pantry MVP
 
-Dieser Plan beschreibt die nächsten Ausbaustufen nach dem aktuellen
-Grundgerüst (Phase 0). Jede Phase soll für sich buildbar und testbar bleiben.
-Die Aufgaben werden in Beads gepflegt (`bd ready`, `bd list`).
+This plan describes the next stages after the current skeleton (phase 0). Every
+phase must remain buildable and testable on its own. The tasks are tracked in
+Beads (`bd ready`, `bd list`).
 
-## Phase 0 – Grundgerüst (abgeschlossen)
+Binding for all phases is the architecture from `.claude/CLAUDE.md`: business
+logic belongs in `Pantry.Domain`, application logic and endpoints in
+`Pantry.Api`, and the app stays a pure view layer that works offline.
 
-- Solution `Pantry.sln`, API- und MAUI-Projekt
-- Minimal API mit Health Check, Ping, OpenAPI und ProblemDetails
-- MAUI-App mit Shell, DI, MVVM und API-Erreichbarkeitsprüfung
-- README, Paketversionen, Beads-Initialisierung
+## Phase 0 – Skeleton (done)
 
-## Phase 1 – Domain und Persistenz
+- Solution `Pantry.slnx`, API and MAUI project
+- `Pantry.Domain` project as the domain core, referenced by API and app
+- Minimal API with health check, ping, OpenAPI and ProblemDetails
+- MAUI app with shell, DI, MVVM and API reachability check
+- README, package versions, Beads initialisation
 
-**Ziel:** Fachliches Fundament ohne UI-Abhängigkeiten.
+## Phase 1 – Domain and persistence
 
-1. Projekte `Pantry.Core`, `Pantry.Infrastructure`, `Pantry.Shared` sowie
-   `tests/Pantry.UnitTests` und `tests/Pantry.IntegrationTests` anlegen und
-   referenzieren.
-2. Domain Entities: `Household`, `HouseholdMember`, `Product`, `InventoryItem`,
+**Goal:** A business foundation without UI dependencies.
+
+1. Create and reference the projects `Pantry.Infrastructure`, `Pantry.Shared`,
+   `tests/Pantry.UnitTests` and `tests/Pantry.IntegrationTests`.
+2. Domain entities: `Household`, `HouseholdMember`, `Product`, `InventoryItem`,
    `Category`, `Location`, `ShoppingListItem`, `StockMovement`.
-3. Invarianten und Validierungen: eindeutiger Barcode je Haushalt, positive
-   Mengen, gültige Einheiten, keine Lagerbewegung ohne Inventareintrag.
-4. EF-Core-`DbContext` mit PostgreSQL-Provider, Snake-Case-Namen, Indizes und
-   Constraints (u. a. Unique-Index auf `(HouseholdId, Barcode)`).
-5. Erste Migration und lokale Entwicklung via Docker Compose (PostgreSQL).
-6. Unit Tests für die wichtigsten Invarianten.
+3. Invariants and validation: unique barcode per household, positive
+   quantities, valid units, no stock movement without an inventory entry.
+4. EF Core `DbContext` with the PostgreSQL provider, snake-case names, indexes
+   and constraints (including a unique index on `(HouseholdId, Barcode)`).
+5. First migration and local development via Docker Compose (PostgreSQL).
+6. Unit tests for the most important invariants.
 
-**Definition of Done:** `dotnet build` und Unit Tests laufen; Migration erzeugt
-ein vollständiges Schema.
+**Definition of done:** `dotnet build` and the unit tests pass; the migration
+produces a complete schema.
 
-## Phase 2 – API, Identity und Autorisierung
+## Phase 2 – API, identity and authorisation
 
-1. ASP.NET Core Identity mit Passwort-Hashing und Token-Endpunkten
-   (Access-/Refresh-Token, sichere Claims).
-2. Haushaltsbasierte Autorisierung: jeder Zugriff wird gegen die
-   `HouseholdId` des angemeldeten Benutzers geprüft.
-3. Versionierte Minimal-API-Endpunkte:
-   - Produkte: Liste (Suche, Filter, Pagination), Detail, Anlegen, Ändern,
-     Löschen nur ohne Bestandsreferenzen
-   - Inventar: Liste, Anlegen, Detail, Mengenänderung als `StockMovement`
-   - Kategorien und Lagerorte
-   - Einkaufsliste inkl. Abschließen und Übernahme ins Inventar
-4. DTOs in `Pantry.Shared`, Validierung, konsistente ProblemDetails-Fehler.
-5. OpenAPI-Annotationen und Integrationstests inkl. Haushalts-Trennung.
+1. ASP.NET Core Identity with password hashing and token endpoints
+   (access/refresh tokens, secure claims).
+2. Household-based authorisation: every access is checked against the
+   `HouseholdId` of the signed-in user.
+3. Versioned minimal API endpoints:
+   - Products: list (search, filter, pagination), detail, create, update,
+     delete only without stock references
+   - Inventory: list, create, detail, quantity change as a `StockMovement`
+   - Categories and locations
+   - Shopping list including completion and transfer into inventory
+4. DTOs in `Pantry.Shared`, validation, consistent ProblemDetails errors.
+5. OpenAPI annotations and integration tests, including household isolation.
 
-**Definition of Done:** Swagger/OpenAPI vollständig; Integrationstests für
-Berechtigungen und CRUD grün.
+**Definition of done:** Swagger/OpenAPI complete; integration tests for
+authorisation and CRUD are green.
 
-## Phase 3 – Mobile App: Navigation und Inventar
+## Phase 3 – Mobile app: navigation and inventory
 
-1. Shell-Navigation mit Tabs: Dashboard, Inventar, Scannen, Einkaufsliste,
-   Produkte.
-2. SQLite-Datenbank (sqlite-net-pcl) mit Tabellen für Produkte, Inventar,
-   Kategorien, Lagerorte, Einkaufsliste, Outbox und Sync-Metadaten.
-3. MVVM-Seiten für Inventar (Suche, Kategorie-/Lagerortfilter, Mengen ändern)
-   und Produktdetails/-bearbeitung.
-4. Dashboard mit Kennzahlen, bald ablaufenden Produkten und Einkaufsliste.
-5. Anbindung an die REST API inkl. Token-Speicherung im `SecureStorage`.
+1. Shell navigation with tabs: dashboard, inventory, scan, shopping list,
+   products.
+2. SQLite database (sqlite-net-pcl) with tables for products, inventory,
+   categories, locations, shopping list, outbox and sync metadata.
+3. MVVM pages for inventory (search, category/location filter, changing
+   quantities) and product detail/edit.
+4. Dashboard with key figures, soon-expiring products and the shopping list.
+5. Connection to the REST API including token storage in `SecureStorage`.
 
-**Definition of Done:** App lässt sich auf Android/iOS installieren und zeigt
-lokale Daten auch ohne Server.
+**Definition of done:** The app installs on Android/iOS and shows local data
+even without a server.
 
-## Phase 4 – Barcode und Open Food Facts
+## Phase 4 – Barcode and Open Food Facts
 
-1. ZXing.Net.Maui einbinden, Kamera-Berechtigungen für Android/iOS konfigurieren
-   und Fehlerfälle (verweigerte Berechtigung, kein Kamera-Zugriff) behandeln.
-2. Barcode-Scan → lokale Suche → API-Suche → Open-Food-Facts-Fallback.
-3. Open-Food-Facts-Client in `Pantry.Infrastructure` mit Timeout,
-   Fehlerbehandlung und lokalem Cache (Produktdaten werden beim Übernehmen
-   lokal gespeichert).
-4. Manuelles Anlegen bei unbekanntem Barcode.
+1. Integrate ZXing.Net.Maui, configure camera permissions for Android/iOS and
+   handle error cases (denied permission, no camera access).
+2. Barcode scan → local search → API search → Open Food Facts fallback.
+3. Open Food Facts client in `Pantry.Infrastructure` with timeout, error
+   handling and a local cache (product data is stored locally when adopted).
+4. Manual creation for unknown barcodes.
 
-**Definition of Done:** EAN-13/UPC-Scan legt ein Produkt an, auch wenn Open
-Food Facts nicht erreichbar ist.
+**Definition of done:** An EAN-13/UPC scan creates a product even when Open Food
+Facts is unreachable.
 
-## Phase 5 – Offline-First und Synchronisation
+## Phase 5 – Offline-first and synchronisation
 
-1. Änderungen immer lokal schreiben und in einer Outbox protokollieren.
-2. `GET /api/v1/sync?since=...` und `POST /api/v1/sync` implementieren.
-3. Idempotente Verarbeitung über Client-Operation-IDs; Bestandsänderungen
-   werden als einzelne `StockMovement`-Operationen übertragen (kein
-   Last-Write-Wins auf Mengen).
-4. Konfliktbehandlung: serverseitige Versionsprüfung, Konflikte als
-   nachvollziehbare Antwort, erneutes Anwenden der Outbox ohne Duplikate.
-5. Automatischer Sync bei Verbindungsrückkehr (Connectivity-API) und manuell.
-6. Tests für Idempotenz, doppelte Requests und parallele Entnahmen.
+1. Always write changes locally and record them in an outbox.
+2. Implement `GET /api/v1/sync?since=...` and `POST /api/v1/sync`.
+3. Idempotent processing via client operation IDs; stock changes are
+   transmitted as individual `StockMovement` operations (no last-write-wins on
+   quantities).
+4. Conflict handling: server-side version checks, conflicts as a traceable
+   response, replaying the outbox without duplicates.
+5. Automatic sync when connectivity returns (Connectivity API) and manually.
+6. Tests for idempotency, duplicate requests and parallel withdrawals.
 
-**Definition of Done:** Zwei Geräte können offline arbeiten und synchronisieren,
-ohne Bestandsänderungen zu verlieren oder doppelt zu verbuchen.
+**Definition of done:** Two devices can work offline and synchronise without
+losing or double-booking stock changes.
 
-## Phase 6 – Deployment und Betrieb
+## Phase 6 – Deployment and operations
 
-1. Dockerfile für die API (Multi-Stage, Non-Root-User, Health Check).
-2. Docker Compose mit PostgreSQL (persistentes Volume, internes Netz) und
-   optionalem Caddy-Proxy.
-3. Migrationsstrategie beim Start/Deployment, Secrets ausschließlich über
-   Umgebungsvariablen.
-4. Backup-/Restore-Dokumentation (`pg_dump`/`pg_restore`), Restart-Policies.
-5. Raspberry-Pi-Tauglichkeit prüfen (ARM64-Images).
+1. Dockerfile for the API (multi-stage, non-root user, health check).
+2. Docker Compose with PostgreSQL (persistent volume, internal network) and an
+   optional Caddy proxy.
+3. Migration strategy on start/deployment, secrets exclusively via environment
+   variables.
+4. Backup/restore documentation (`pg_dump`/`pg_restore`), restart policies.
+5. Verify Raspberry Pi suitability (ARM64 images).
 
-**Definition of Done:** `docker compose up` startet ein funktionsfähiges
-Backend; Backup und Restore sind dokumentiert und getestet.
+**Definition of done:** `docker compose up` starts a working backend; backup and
+restore are documented and tested.
 
-## Teststrategie
+## Test strategy
 
-| Ebene | Inhalt |
+| Level | Content |
 | --- | --- |
-| Unit Tests | Domain-Invarianten, Mengenberechnung, Konfliktlogik |
-| Integrationstests | API-CRUD, Authentifizierung, Haushalts-Autorisierung, Sync |
-| Mobile-Tests | ViewModel-Logik, lokale Outbox, Sync-Ablauf |
+| Unit tests | Domain invariants, quantity calculation, conflict logic |
+| Integration tests | API CRUD, authentication, household authorisation, sync |
+| Mobile tests | View model logic, local outbox, sync flow |
 
-## Risiken und Entscheidungen
+## Risks and decisions
 
-- **Konflikte:** Mengen werden nie als absoluter Wert synchronisiert, sondern
-  als Bewegungen; dadurch bleiben parallele Entnahmen erhalten.
-- **Externe API:** Open Food Facts ist optional; Ausfälle blockieren weder Scan
-  noch manuelles Anlegen.
-- **Secrets:** keine Default-Passwörter; Docker Compose liest `.env`.
-- **MAUI-Builds:** Android ist unter Linux baubar, iOS erfordert macOS.
+- **Conflicts:** Quantities are never synchronised as an absolute value but as
+  movements; this preserves parallel withdrawals.
+- **External API:** Open Food Facts is optional; outages block neither scanning
+  nor manual creation.
+- **Secrets:** no default passwords; Docker Compose reads `.env`.
+- **MAUI builds:** Android is buildable on Linux, iOS requires macOS.

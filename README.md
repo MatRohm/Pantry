@@ -1,55 +1,55 @@
 # Pantry
 
 > [!WARNING]
-> **KI-Hinweis:** Dieses Repository wurde vollständig mit KI-Unterstützung
-> entwickelt. Code, Tests, Dokumentation und Konfiguration entstanden im Dialog
-> mit einem KI-Agenten. 
+> **AI notice:** This repository was developed entirely with AI assistance.
+> Code, tests, documentation and configuration were produced in a dialogue
+> with an AI agent.
 
-Self-hosted Lebensmittel-Inventar mit .NET MAUI App und ASP.NET Core API.
+Self-hosted food inventory with a .NET MAUI app and an ASP.NET Core API.
 
-> **Status:** Minimales, lauffähiges Grundgerüst. Es enthält noch keine fachliche
-> Logik, keine Datenbank und keine Authentifizierung. Der nächste Ausbauschritt
-> ist in [docs/implementation-plan.md](docs/implementation-plan.md) beschrieben.
+> **Status:** Minimal, working skeleton. It contains no business logic yet, no
+> database and no authentication. The next step is described in
+> [docs/implementation-plan.md](docs/implementation-plan.md).
 
-## Voraussetzungen
+## Prerequisites
 
-| Werkzeug | Version / Hinweis |
+| Tool | Version / note |
 | --- | --- |
-| .NET SDK | 10.0.1xx (via `global.json` auf 10.0.116 gepinnt, `rollForward: latestFeature`) |
-| MAUI-Workload Android | `dotnet workload install maui-android` |
-| MAUI-Workload iOS | Nur auf macOS mit Xcode: `dotnet workload install maui-ios` |
-| Android SDK / Emulator | Wird durch die MAUI-Workload bzw. Android Studio bereitgestellt |
-| Git | Für Versionsverwaltung und Beads-Sync |
+| .NET SDK | 10.0.1xx (pinned to 10.0.116 via `global.json`, `rollForward: latestFeature`) |
+| MAUI workload Android | `dotnet workload install maui-android` |
+| MAUI workload iOS | Only on macOS with Xcode: `dotnet workload install maui-ios` |
+| Android SDK / emulator | Provided by the MAUI workload or Android Studio |
+| Git | For version control and Beads sync |
 
-Unter Linux muss die Workload-Installation ggf. mit erhöhten Rechten erfolgen, da
-sie in das .NET-Installationsverzeichnis schreibt.
+On Linux the workload installation may require elevated privileges, because it
+writes into the .NET installation directory.
 
-## Schnellstart API
+## API quick start
 
 ```bash
 dotnet restore src/Pantry.Api/Pantry.Api.csproj
 dotnet run --project src/Pantry.Api
 ```
 
-Die API läuft danach unter `http://localhost:5080`.
+The API then listens on `http://localhost:5080`.
 
-| Endpunkt | Zweck |
+| Endpoint | Purpose |
 | --- | --- |
-| `GET /` | Service-Informationen |
-| `GET /health` | Health Check |
-| `GET /api/v1/ping` | Minimaler API-v1-Endpunkt |
-| `GET /openapi/v1.json` | OpenAPI-Dokument (nur Development) |
+| `GET /` | Service information |
+| `GET /health` | Health check |
+| `GET /api/v1/ping` | Minimal API v1 endpoint |
+| `GET /openapi/v1.json` | OpenAPI document (development only) |
 
-Beispiel:
+Example:
 
 ```bash
 curl http://localhost:5080/health
 curl http://localhost:5080/api/v1/ping
 ```
 
-Die Datei `src/Pantry.Api/Pantry.Api.http` enthält die Requests für Rider/VS Code.
+The file `src/Pantry.Api/Pantry.Api.http` contains the requests for Rider/VS Code.
 
-## Mobile App bauen
+## Building the mobile app
 
 ```bash
 dotnet workload restore src/Pantry.Mobile/Pantry.Mobile.csproj
@@ -57,103 +57,129 @@ dotnet workload restore src/Pantry.Mobile/Pantry.Mobile.csproj
 # Android (Linux, macOS, Windows)
 dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj -f net10.0-android
 
-# iOS (nur macOS)
+# iOS (macOS only)
 dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj -f net10.0-ios
 ```
 
-Start im Android-Emulator (Emulator muss laufen):
+Run in the Android emulator (the emulator must be running):
 
 ```bash
 dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj \
   -t:Run -f net10.0-android
 ```
 
-### API-Adresse der App
+### API address used by the app
 
-Die Basisadresse steht in `src/Pantry.Mobile/Configuration/ApiEndpoints.cs`:
+The base address lives in `src/Pantry.Mobile/Configuration/ApiEndpoints.cs`:
 
-- Android-Emulator: `http://10.0.2.2:5080/` (Host-Rechner)
-- iOS-Simulator: `http://localhost:5080/`
-- Echtes Smartphone: LAN-Adresse des Servers eintragen, z. B.
-  `http://192.168.1.20:5080/`, und die API mit `--urls http://0.0.0.0:5080`
-  starten.
+- Android emulator: `http://10.0.2.2:5080/` (the host machine)
+- iOS simulator: `http://localhost:5080/`
+- Physical phone: enter the LAN address of the server, for example
+  `http://192.168.1.20:5080/`, and start the API with
+  `--urls http://0.0.0.0:5080`.
 
-Für lokale Entwicklung ist unverschlüsseltes HTTP gezielt nur für
-`10.0.2.2` und `localhost` erlaubt (Android Network Security Config bzw.
-iOS ATS `NSAllowsLocalNetworking`). Produktivzugriffe sollen ausschließlich
-über HTTPS laufen.
+For local development, unencrypted HTTP is allowed only for `10.0.2.2` and
+`localhost` (Android network security config and iOS ATS
+`NSAllowsLocalNetworking` respectively). Production traffic must use HTTPS
+exclusively.
 
-## Projektstruktur
+## Architecture
+
+Three projects, dependencies point in one direction:
+
+```
+Pantry.Mobile ──┐
+                ├──► Pantry.Domain
+Pantry.Api    ──┘
+```
+
+| Project | Role |
+| --- | --- |
+| `Pantry.Domain` | Domain core (domain-driven design): entities, value objects, aggregates, invariants. Holds all business logic, with no dependency on API, UI or database. |
+| `Pantry.Api` | Application and delivery layer: use cases, orchestration, persistence, endpoints. Most of the work happens here. |
+| `Pantry.Mobile` | Pure view layer: pages, view models, navigation, local storage and sync. Contains no business logic. |
+
+The app follows an **offline-first approach**: without a reachable API it stays
+fully usable. Local data is the primary source for display, writes go local
+first (outbox) and are synchronised later. A missing connection is the normal
+case, not an error state. Because rules must hold offline as well as online,
+they live in `Pantry.Domain` and not in the API.
+
+The binding rules for this layering are in
+[.claude/CLAUDE.md](.claude/CLAUDE.md) (section "Architecture Overview"), which
+is where the AI agents read them.
+
+## Project structure
 
 ```
 Pantry/
-├── Pantry.sln
+├── Pantry.slnx
 ├── src/
 │   ├── Pantry.Api/           ASP.NET Core Minimal API (net10.0)
-│   └── Pantry.Mobile/        .NET MAUI App (Android, iOS)
+│   ├── Pantry.Domain/        Domain core, no dependencies
+│   └── Pantry.Mobile/        .NET MAUI app (Android, iOS)
 ├── docs/
 │   └── implementation-plan.md
 ├── global.json
 └── README.md
 ```
 
-Die im Gesamtauftrag vorgesehenen Projekte `Pantry.Core`, `Pantry.Infrastructure`,
-`Pantry.Shared` und `tests/` werden in Phase 1 bzw. 2 ergänzt, sobald die
-fachliche Logik beginnt. Aktuell bewusst minimal gehalten.
+The projects `Pantry.Infrastructure`, `Pantry.Shared` and `tests/` are still
+planned and will be added in phase 1 and 2, once the business logic begins.
+Deliberately minimal for now.
 
-### Mobile-Struktur
+### Mobile structure
 
 ```
 src/Pantry.Mobile/
-├── Views/               XAML-Seiten
-├── ViewModels/          MVVM ViewModels (CommunityToolkit.Mvvm)
-├── Services/            API-Zugriff
-├── Configuration/       Zentrale Endpunkt-Konfiguration
-├── Platforms/           Android- und iOS-spezifische Dateien
-└── Resources/           App-Icon und Splashscreen
+├── Views/               XAML pages
+├── ViewModels/          MVVM view models (CommunityToolkit.Mvvm)
+├── Services/            API access
+├── Configuration/       Central endpoint configuration
+├── Platforms/           Android- and iOS-specific files
+└── Resources/           App icon and splash screen
 ```
 
-`Shell` und Dependency Injection sind eingerichtet; das Haupt-ViewModel wird
-per Konstruktor injiziert. Die Startseite prüft die Erreichbarkeit der API.
+`Shell` and dependency injection are set up; the main view model is injected
+through its constructor. The start page checks whether the API is reachable.
 
-## Verwendete Pakete
+## Packages in use
 
-| Projekt | Paket | Version |
+| Project | Package | Version |
 | --- | --- | --- |
 | Pantry.Api | Microsoft.AspNetCore.OpenApi | 10.0.16 |
 | Pantry.Mobile | Microsoft.Maui.Controls | 10.0.130 |
 | Pantry.Mobile | CommunityToolkit.Mvvm | 8.4.2 |
 | Pantry.Mobile | Microsoft.Extensions.Logging.Debug | 10.0.16 |
 
-Ziel-Frameworks: `net10.0` (API), `net10.0-android` und `net10.0-ios` (Mobile).
+Target frameworks: `net10.0` (API), `net10.0-android` and `net10.0-ios` (mobile).
 
-## Build-Prüfung
+## Build verification
 
-- `dotnet build src/Pantry.Api/Pantry.Api.csproj` → erfolgreich, 0 Warnungen.
+- `dotnet build src/Pantry.Api/Pantry.Api.csproj` → succeeds, 0 warnings.
 - `dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj -f net10.0-android` →
-  benötigt die MAUI-Workload `maui-android`. In der aktuellen
-  Entwicklungs-Umgebung ist diese Workload nicht installiert, daher wurde der
-  Mobile-Build hier nicht ausgeführt.
-- iOS-Builds sind grundsätzlich nur auf macOS mit Xcode möglich.
+  requires the `maui-android` MAUI workload. That workload is not installed in
+  the current development environment, so the mobile build was not run here.
+- iOS builds are only possible on macOS with Xcode in principle.
 
-## Beads (Issue Tracking)
+## Beads (issue tracking)
 
-Das Repository nutzt [Beads](https://github.com/gastownhall/beads) für die
-Aufgabenplanung. Die Daten liegen lokal in `.beads/` (Dolt).
+The repository uses [Beads](https://github.com/gastownhall/beads) for task
+planning. The data lives locally in `.beads/` (Dolt).
 
 ```bash
-bd ready          # verfügbare Aufgaben
-bd list           # alle Aufgaben
-bd show <id>      # Details
+bd ready          # available tasks
+bd list           # all tasks
+bd show <id>      # details
 ```
 
-## Sicherheit
+## Security
 
-- Keine Zugangsdaten oder Secrets im Quellcode.
-- `.env`-Dateien und lokale Konfigurationen sind in `.gitignore` ausgeschlossen.
-- Die aktuelle API hat noch keine Benutzerverwaltung; sie ist ausschließlich für
-  die lokale Entwicklung gedacht und darf nicht öffentlich exponiert werden.
+- No credentials or secrets in the source code.
+- `.env` files and local configuration are excluded via `.gitignore`.
+- The current API has no user management yet; it is intended for local
+  development only and must not be exposed publicly.
 
-## Lizenz
+## License
 
 [MIT](LICENSE) © 2026 Matthias Rohrmoser

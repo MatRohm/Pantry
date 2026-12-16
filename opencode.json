@@ -5,7 +5,7 @@
   ],
   "lsp": {
     "csharp": {
-      "command": ["csharp-ls", "--solution", "Pantry.sln"],
+      "command": ["csharp-ls", "--solution", "Pantry.slnx"],
       "extensions": [".cs", ".csx"]
     }
   }

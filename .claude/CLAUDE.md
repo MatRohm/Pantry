@@ -4,21 +4,106 @@ This file provides instructions and context for AI coding agents working on this
 
 ## Build & Test
 
-_Add your build and test commands here_
-
 ```bash
-# Example:
-# npm install
-# npm test
+dotnet build src/Pantry.Domain/Pantry.Domain.csproj
+dotnet build src/Pantry.Api/Pantry.Api.csproj
+
+# Mobile needs the MAUI workload; on Linux only Android is possible
+dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj -f net10.0-android
 ```
+
+`dotnet build Pantry.slnx` builds everything and therefore fails without the
+`maui-android` workload (`NETSDK1147`). In that case build the projects
+individually. A Mobile build that was skipped because of a missing workload does
+not count as "untested but fine": state explicitly that it could not be run.
 
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
+Three projects, dependencies point in one direction:
+
+```
+Pantry.Mobile ──┐
+                ├──► Pantry.Domain
+Pantry.Api    ──┘
+```
+
+`Pantry.Domain` is the domain core and holds **all business logic**
+(domain-driven design). It depends on neither ASP.NET Core, MAUI, EF Core, HTTP
+nor UI, which makes it usable unchanged from both the API and the app.
+
+`Pantry.Api` carries most of the work: use cases, orchestration, persistence,
+mapping and endpoints. Every business decision is **delegated** here, never
+re-implemented.
+
+`Pantry.Mobile` is a pure view layer: XAML pages, view models, navigation,
+platform code, local storage and sync infrastructure. No business logic, no
+calculations, no rules, no validation with business meaning. The app displays
+what Domain and API provide; it decides nothing on its own.
+
+### Where does new code belong?
+
+| Concern | Project |
+| --- | --- |
+| Entity, value object, aggregate, invariant, domain service, domain event | `Pantry.Domain` |
+| Use case, orchestration, transaction, persistence, endpoint, DTO mapping | `Pantry.Api` |
+| XAML page, view model, command, navigation, platform code | `Pantry.Mobile` |
+| Local cache, outbox, sync mechanics (transport, not rules) | `Pantry.Mobile` |
+| A rule that must hold offline **and** online | `Pantry.Domain` |
+
+Rule of thumb: if a rule can be phrased as a question about domain objects ("may
+this stock level go negative?", "is this barcode already taken in the
+household?"), it belongs in `Pantry.Domain` — even when the app checks it
+offline.
+
+### Offline-first is binding
+
+The app must stay fully usable without a reachable API. A missing connection is
+the normal case, not an error state.
+
+- **Local storage is the primary source** for everything the UI displays. The
+  API is the sync target, not a precondition for rendering.
+- **Writes go local first** and are queued in an outbox; sending happens
+  afterwards, retried and idempotent.
+- **No operation may require a network round-trip** to complete. No blocking
+  spinner, no empty screen, no dead end of "server unreachable, please try again
+  later" as the only option.
+- **Stale data is displayed**, marked as such, instead of being hidden.
+- **New features are designed offline-first**: what happens without the API? Who
+  wins a conflict? That answer belongs in the implementation, not in a later
+  refactoring.
+- **Business rules must hold offline.** That is why they live in
+  `Pantry.Domain` and not in the API. Server-side checks remain in addition
+  (trust is not validation), but they must never be the only implementation of a
+  rule.
+
+### DDD rules for Pantry.Domain
+
+- An aggregate has exactly one root; external access goes only through the root,
+  which enforces the invariants of the whole aggregate.
+- Value objects are immutable, validate in their constructor and compare by value
+  (`Money`, `Quantity`, `Barcode`, `ProductId`, …).
+- Primitives are wrapped for domain concepts, never passed through raw.
+- Invariants live in the aggregate. The API validates input (shape, required
+  fields, authorization) and then calls the domain — it does not duplicate
+  business rules.
+- Domain stays persistence- and infrastructure-agnostic: no EF Core attributes,
+  no `DbContext`, no HTTP clients, no serialization attributes.
+- Error cases are expressive types or exceptions with business meaning, not
+  `bool` returns and not magic strings.
 
 ## Conventions & Patterns
 
-_Add your project-specific conventions here_
+- Code (identifiers, namespaces, comments), documentation (`README.md`,
+  `docs/`) and agent instructions: English. UI texts: German.
+- Namespace follows the folder (`Pantry.Api.*`, `Pantry.Domain.*`).
+- One type per file, file name = type name.
+- Inject dependencies through constructors (DI), no service-locator calls.
+- Async APIs use the `Async` suffix and a `CancellationToken`.
+- Tests: test behaviour, not implementation. Domain rules first as unit tests,
+  without a database and without HTTP.
+- The implementation plan in [docs/implementation-plan.md](../docs/implementation-plan.md)
+  describes the order of the stages; the architecture decisions here take
+  precedence over the plan.
 
 # Agent Instructions
 
