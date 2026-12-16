@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Pantry.Mobile.ViewModels"
+             x:Class="Pantry.Mobile.Views.MainPage"
+             x:DataType="vm:MainViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Pantry"
+             BackgroundColor="{StaticResource PageBackground}">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,40,24,24" Spacing="20">
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Pantry"
+                       FontSize="32"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource PrimaryDark}" />
+                <Label Text="Grundgerüst für dein Lebensmittel-Inventar"
+                       FontSize="14"
+                       TextColor="{StaticResource MutedText}" />
+            </VerticalStackLayout>
+
+            <Border Padding="20"
+                    Stroke="{StaticResource Primary}"
+                    StrokeThickness="1"
+                    BackgroundColor="White"
+                    StrokeShape="RoundRectangle 16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Backend-Verbindung"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+                    <Label Text="{Binding ApiBaseUrl}"
+                           FontSize="13"
+                           TextColor="{StaticResource MutedText}" />
+                    <Button Text="Verbindung prüfen"
+                            Command="{Binding CheckApiCommand}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White" />
+                    <ActivityIndicator IsRunning="{Binding IsChecking}"
+                                       IsVisible="{Binding IsChecking}"
+                                       Color="{StaticResource Primary}" />
+                    <Label Text="{Binding StatusMessage}"
+                           FontSize="14" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Padding="20"
+                    Stroke="#DADCE0"
+                    StrokeThickness="1"
+                    BackgroundColor="White"
+                    StrokeShape="RoundRectangle 16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Nächste Schritte"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+                    <Label Text="• Domain-Modell und PostgreSQL" FontSize="14" />
+                    <Label Text="• REST API mit Authentifizierung" FontSize="14" />
+                    <Label Text="• SQLite und Offline-Synchronisation" FontSize="14" />
+                    <Label Text="• Barcode-Scanner und Open Food Facts" FontSize="14" />
+                    <Label Text="• Docker-Deployment und Tests" FontSize="14" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -5,3 +5,45 @@
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# .NET build output
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.nupkg
+*.snupkg
+
+# IDE / workspace
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Mobile build artifacts
+*.apk
+*.aab
+*.ipa
+*.mobileprovision
+*.p12
+*.keystore
+*.jks
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+*.pfx
+
+# OS files
+.DS_Store
+Thumbs.db

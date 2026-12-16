@@ -1,0 +1,14 @@
+@Pantry.Api_HostAddress = http://localhost:5080
+
+GET {{Pantry.Api_HostAddress}}/
+Accept: application/json
+
+###
+
+GET {{Pantry.Api_HostAddress}}/health
+Accept: text/plain
+
+###
+
+GET {{Pantry.Api_HostAddress}}/api/v1/ping
+Accept: application/json
