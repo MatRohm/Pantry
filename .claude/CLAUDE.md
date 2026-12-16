@@ -8,8 +8,8 @@ This file provides instructions and context for AI coding agents working on this
 dotnet build src/Pantry.Domain/Pantry.Domain.csproj
 dotnet build src/Pantry.Api/Pantry.Api.csproj
 
-# Mobile needs the MAUI workload; on Linux only Android is possible
-dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj -f net10.0-android
+# Mobile targets Android only and needs the MAUI workload
+dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj
 ```
 
 `dotnet build Pantry.slnx` builds everything and therefore fails without the

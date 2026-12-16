@@ -63,12 +63,12 @@ authorisation and CRUD are green.
 4. Dashboard with key figures, soon-expiring products and the shopping list.
 5. Connection to the REST API including token storage in `SecureStorage`.
 
-**Definition of done:** The app installs on Android/iOS and shows local data
-even without a server.
+**Definition of done:** The app installs on Android and shows local data even
+without a server.
 
 ## Phase 4 – Barcode and Open Food Facts
 
-1. Integrate ZXing.Net.Maui, configure camera permissions for Android/iOS and
+1. Integrate ZXing.Net.Maui, configure camera permissions for Android and
    handle error cases (denied permission, no camera access).
 2. Barcode scan → local search → API search → Open Food Facts fallback.
 3. Open Food Facts client in `Pantry.Infrastructure` with timeout, error
@@ -121,4 +121,5 @@ restore are documented and tested.
 - **External API:** Open Food Facts is optional; outages block neither scanning
   nor manual creation.
 - **Secrets:** no default passwords; Docker Compose reads `.env`.
-- **MAUI builds:** Android is buildable on Linux, iOS requires macOS.
+- **MAUI builds:** the app targets Android only and builds on Linux, macOS and
+  Windows; no Apple toolchain is involved.

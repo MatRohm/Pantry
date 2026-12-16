@@ -17,7 +17,6 @@ Self-hosted food inventory with a .NET MAUI app and an ASP.NET Core API.
 | --- | --- |
 | .NET SDK | 10.0.1xx (pinned to 10.0.116 via `global.json`, `rollForward: latestFeature`) |
 | MAUI workload Android | `dotnet workload install maui-android` |
-| MAUI workload iOS | Only on macOS with Xcode: `dotnet workload install maui-ios` |
 | Android SDK / emulator | Provided by the MAUI workload or Android Studio |
 | Git | For version control and Beads sync |
 
@@ -54,18 +53,15 @@ The file `src/Pantry.Api/Pantry.Api.http` contains the requests for Rider/VS Cod
 ```bash
 dotnet workload restore src/Pantry.Mobile/Pantry.Mobile.csproj
 
-# Android (Linux, macOS, Windows)
-dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj -f net10.0-android
-
-# iOS (macOS only)
-dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj -f net10.0-ios
+# Android
+dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj
 ```
 
 Run in the Android emulator (the emulator must be running):
 
 ```bash
 dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj \
-  -t:Run -f net10.0-android
+  -t:Run
 ```
 
 ### API address used by the app
@@ -73,15 +69,13 @@ dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj \
 The base address lives in `src/Pantry.Mobile/Configuration/ApiEndpoints.cs`:
 
 - Android emulator: `http://10.0.2.2:5080/` (the host machine)
-- iOS simulator: `http://localhost:5080/`
 - Physical phone: enter the LAN address of the server, for example
   `http://192.168.1.20:5080/`, and start the API with
   `--urls http://0.0.0.0:5080`.
 
 For local development, unencrypted HTTP is allowed only for `10.0.2.2` and
-`localhost` (Android network security config and iOS ATS
-`NSAllowsLocalNetworking` respectively). Production traffic must use HTTPS
-exclusively.
+`localhost` (Android network security config). Production traffic must use
+HTTPS exclusively.
 
 ## Architecture
 
@@ -137,7 +131,7 @@ Pantry/
 ├── src/
 │   ├── Pantry.Api/           ASP.NET Core Minimal API (net10.0)
 │   ├── Pantry.Domain/        Domain core, no dependencies
-│   └── Pantry.Mobile/        .NET MAUI app (Android, iOS)
+│   └── Pantry.Mobile/        .NET MAUI app (Android)
 ├── docs/
 │   └── implementation-plan.md
 ├── global.json
@@ -156,7 +150,7 @@ src/Pantry.Mobile/
 ├── ViewModels/          MVVM view models (CommunityToolkit.Mvvm)
 ├── Services/            API access
 ├── Configuration/       Central endpoint configuration
-├── Platforms/           Android- and iOS-specific files
+├── Platforms/           Android-specific files
 └── Resources/           App icon and splash screen
 ```
 
@@ -172,15 +166,15 @@ through its constructor. The start page checks whether the API is reachable.
 | Pantry.Mobile | CommunityToolkit.Mvvm | 8.4.2 |
 | Pantry.Mobile | Microsoft.Extensions.Logging.Debug | 10.0.16 |
 
-Target frameworks: `net10.0` (API), `net10.0-android` and `net10.0-ios` (mobile).
+Target frameworks: `net10.0` (API), `net10.0-android` (mobile).
 
 ## Build verification
 
 - `dotnet build src/Pantry.Api/Pantry.Api.csproj` → succeeds, 0 warnings.
-- `dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj -f net10.0-android` →
-  requires the `maui-android` MAUI workload. That workload is not installed in
-  the current development environment, so the mobile build was not run here.
-- iOS builds are only possible on macOS with Xcode in principle.
+- `dotnet build src/Pantry.Mobile/Pantry.Mobile.csproj` → requires the
+  `maui-android` MAUI workload. That workload is not installed in the current
+  development environment, so the mobile build was not run here.
+- The app targets Android only; no iOS or Mac Catalyst toolchain is required.
 
 ## Beads (issue tracking)
 
