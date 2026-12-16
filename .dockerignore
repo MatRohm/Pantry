@@ -1,0 +1,30 @@
+# Keep the build context small and the restore layer cacheable.
+
+**/bin/
+**/obj/
+
+.git/
+.github/
+.githooks/
+.beads/
+.beads.gate.lock
+
+docs/
+README.md
+*.md
+LICENSE
+
+# global.json pins the local SDK (10.0.116). Inside the image the SDK that ships
+# with the sdk:10.0 tag is used instead; copying the pin would make the build
+# fail whenever the tag is newer than the pin.
+global.json
+
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+
+# Local configuration and secrets never belong in an image.
+.env
+.env.*
+**/*.user

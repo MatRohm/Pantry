@@ -109,6 +109,26 @@ The binding rules for this layering are in
 [.claude/CLAUDE.md](.claude/CLAUDE.md) (section "Architecture Overview"), which
 is where the AI agents read them.
 
+## Docker
+
+The API ships as a multi-stage image: the SDK stage restores and publishes, the
+ASP.NET Core runtime stage runs as the non-root `app` user on port `8080`.
+
+```bash
+docker build -t pantry-api .
+
+docker run --rm -p 5080:8080 \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  pantry-api
+```
+
+The API is then reachable at `http://localhost:5080`, the same address the app
+expects. The image contains only `Pantry.Api` and `Pantry.Domain`; the MAUI
+project is excluded because it needs the `maui-android` workload and never runs
+server-side. Local artefacts (`bin/`, `obj/`, `.beads/`, `global.json`) are kept
+out of the build context by [.dockerignore](.dockerignore) — the image uses the
+SDK that ships with the `sdk:10.0` tag.
+
 ## Project structure
 
 ```
