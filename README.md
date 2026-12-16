@@ -1,5 +1,11 @@
 # Pantry
 
+> [!WARNING]
+> **KI-Hinweis:** Dieses Repository wurde vollständig mit KI-Unterstützung
+> entwickelt. Code, Tests, Dokumentation und Konfiguration entstanden im Dialog
+> mit einem KI-Agenten und wurden nicht durchgehend manuell geprüft. Übernimm
+> Änderungen daher nicht ungeprüft in den Produktivbetrieb.
+
 Self-hosted Lebensmittel-Inventar mit .NET MAUI App und ASP.NET Core API.
 
 > **Status:** Minimales, lauffähiges Grundgerüst. Es enthält noch keine fachliche
@@ -151,4 +157,4 @@ bd show <id>      # Details
 
 ## Lizenz
 
-Noch nicht festgelegt.
+[MIT](LICENSE) © 2026 Matthias Rohrmoser
